@@ -1,5 +1,6 @@
 "use client";
 import { Bebas_Neue } from "next/font/google";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { useEffect } from "react";
 
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: ["400"], variable: "--font-bebas-neue" });

@@ -16,7 +16,7 @@ export default function Header() {
   const lastScrollY = useRef(0);
 
   const [showHeaderImage, setShowHeaderImage] = useState(false);
-  const [headerActive, setHeaderActive] = useState(false);
+  const [, setHeaderActive] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   useEffect(() => {
