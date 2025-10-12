@@ -1,15 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Playfair_Display } from "next/font/google";
+import { Playfair_Display, Bebas_Neue } from "next/font/google";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react"; 
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["400", "700"],
   variable: "--font-playfair",
+});
+
+const bebas = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bebas",
 });
 
 export default function Header() {
@@ -25,8 +31,6 @@ export default function Header() {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-
-      // Hide / show header saat scroll
       if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
         setIsHeaderVisible(false);
       } else {
@@ -61,7 +65,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Tutup menu otomatis saat resize ke desktop
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) setMenuOpen(false);
@@ -89,7 +92,7 @@ export default function Header() {
         </div>
       )}
 
-      {/* Middle: Label */}
+      {/* Label */}
       <Link
         href="/"
         ref={labelRef}
@@ -135,7 +138,7 @@ export default function Header() {
         </span>
       </Link>
 
-      {/* Mobile: Toggle Button */}
+      {/* Mobile: Toggle */}
       <button
         onClick={() => setMenuOpen(!menuOpen)}
         className="lg:hidden text-gray-800"
@@ -143,36 +146,51 @@ export default function Header() {
         {menuOpen ? <X size={28} /> : <Menu size={28} />}
       </button>
 
-      {/* Mobile Menu Dropdown */}
-      {menuOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          className="absolute top-full left-0 w-full bg-white/80 backdrop-blur-xl shadow-md"
-        >
-          <ul className="flex flex-col items-center py-4 gap-4 text-lg">
-            {[
-              ["About", "/About"],
-              ["Study Archive", "/StudyArchive"],
-              ["Gallery", "/Gallery"],
-              ["Test", "/TesParticle"],
-              ["Playground", "/Playground"],
-              ["Contact Us", "/TesParticle"],
-            ].map(([label, href]) => (
-              <li key={label}>
-                <Link
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="block text-gray-800 hover:text-sky-400 transition-colors"
+      {/* Mobile Menu (Fullscreen) */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className={`fixed inset-0 z-40 h-screen flex flex-col items-center justify-center bg-[#1f1f1f] text-white ${bebas.className}`}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setMenuOpen(false)}
+              className="absolute top-6 right-6 text-white hover:text-sky-400 transition-colors"
+            >
+              <X size={36} />
+            </button>
+
+            <ul className="flex flex-col items-center gap-8 text-4xl">
+              {[
+                ["About", "/About"],
+                ["Study Archive", "/StudyArchive"],
+                ["Gallery", "/Gallery"],
+                ["Test", "/TesParticle"],
+                ["Playground", "/Playground"],
+                ["Contact Us", "/TesParticle"],
+              ].map(([label, href]) => (
+                <motion.li
+                  key={label}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
                 >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      )}
+                  <Link
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="hover:text-sky-400 transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
