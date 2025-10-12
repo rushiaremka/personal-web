@@ -86,7 +86,7 @@ export default function Transition() {
               ref={(el) => {
                 if (el) spansRef.current[i] = el;
               }}
-              className="mx-8 transition-transform duration-300 ease"
+              className="mx-8 transition-transform duration-200 ease"
             >
               RIZAL AMRI ROZAQI
             </span>

@@ -18,59 +18,57 @@ export default function ParticlesReverseMagnet() {
     let height = window.innerHeight;
     canvas.width = width;
     canvas.height = height;
+    
+    // --- PERUBAHAN 1: Definisikan dimensi referensi untuk scaling ---
+    const REFERENCE_DIAGONAL = Math.sqrt(1920 * 1920 + 1080 * 1080);
+    let scaleFactor = Math.sqrt(width * width + height * height) / REFERENCE_DIAGONAL;
 
-    const NUM = 50000;
+
+    const NUM = window.innerWidth < 768 ? 800 : 1500;
     const GRAVITY = 0.25;
-    const FRICTION = 1;
-    // const FRICTION = 0.995;
+    const FRICTION = 0.995;
     const BOUNCE = 0.3;
-    const MOUSE_REPEL = 5500;
-    const REPEL_RADIUS = 500;
+    const MOUSE_REPEL = 6000;
+    const REPEL_RADIUS = 250;
+    const REPEL_RADIUS_SQ = REPEL_RADIUS * REPEL_RADIUS;
     const MAX_SPEED = 25;
-    const SEPARATION_FORCE = 0.05; 
+    const SEPARATION_FORCE = 0.05;
 
-    const particles: {
+    const CELL_SIZE = 50;
+    let gridCols = Math.ceil(width / CELL_SIZE);
+    let gridRows = Math.ceil(height / CELL_SIZE);
+    let grid: Particle[][] = [];
+
+    // --- PERUBAHAN 2: Tambahkan `baseR` (radius dasar) ke struktur partikel ---
+    interface Particle {
       x: number;
       y: number;
       vx: number;
       vy: number;
-      r: number;
+      baseR: number; // Radius dasar yang tidak berubah
+      r: number;     // Radius yang diskalakan untuk digambar
       mass: number;
-    }[] = [];
+    }
+
+    const particles: Particle[] = [];
 
     function rand(a: number, b: number) {
       return a + Math.random() * (b - a);
     }
 
-    // Buat partikel tanpa tumpuk saat spawn
+    // Inisialisasi partikel
     for (let i = 0; i < NUM; i++) {
-      const r = Math.random() * 3 + 2;
-      let x = rand(r, width - r);
-      let y = rand(r, height - r);
-      let overlapping = true;
-
-      while (overlapping) {
-        overlapping = false;
-        for (const p of particles) {
-          const dx = p.x - x;
-          const dy = p.y - y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < p.r + r) {
-            x = rand(r, width - r);
-            y = rand(r, height - r);
-            overlapping = true;
-            break;
-          }
-        }
-      }
-
+      // --- PERUBAHAN 3: Gunakan `baseR` untuk ukuran dan massa awal ---
+      const baseR = rand(3, 6); // Ukuran dasar partikel (bisa disesuaikan)
+      
       particles.push({
-        x,
-        y,
+        x: rand(0, width),
+        y: rand(0, height),
         vx: rand(-1, 1),
         vy: rand(-1, 1),
-        r,
-        mass: r * 0.8,
+        baseR: baseR,
+        r: baseR * scaleFactor, // Hitung radius gambar berdasarkan skala
+        mass: baseR * 0.8,      // Massa sebaiknya didasarkan pada ukuran dasar
       });
     }
 
@@ -79,8 +77,21 @@ export default function ParticlesReverseMagnet() {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      // canvas.width = width;
-      // canvas.height = height;
+      if (canvas) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      // --- PERUBAHAN 4: Update scaleFactor dan radius semua partikel saat resize ---
+      scaleFactor = Math.sqrt(width * width + height * height) / REFERENCE_DIAGONAL;
+      
+      for (const p of particles) {
+        p.r = p.baseR * scaleFactor; // Kalkulasi ulang radius gambar
+      }
+
+      // Update grid dimensions
+      gridCols = Math.ceil(width / CELL_SIZE);
+      gridRows = Math.ceil(height / CELL_SIZE);
     }
 
     window.addEventListener("resize", resize);
@@ -91,7 +102,7 @@ export default function ParticlesReverseMagnet() {
       mouse.active = active;
     };
 
-    window.addEventListener("mousemove", e => setMouse(e.clientX, e.clientY));
+    window.addEventListener("mousemove", (e) => setMouse(e.clientX, e.clientY));
     window.addEventListener("mouseleave", () => setMouse(-9999, -9999, false));
 
     let animationId: number;
@@ -99,93 +110,93 @@ export default function ParticlesReverseMagnet() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.vy += GRAVITY * (p.mass * 0.15);
+      grid = Array.from({ length: gridCols * gridRows }, () => []);
+      for (const p of particles) {
+        // Logika `p.r` yang sudah diskalakan akan digunakan secara otomatis di sini
+        const cellX = Math.floor(p.x / CELL_SIZE);
+        const cellY = Math.floor(p.y / CELL_SIZE);
+        const cellIndex = cellY * gridCols + cellX;
+        if (cellIndex >= 0 && cellIndex < grid.length) {
+          grid[cellIndex].push(p);
+        }
+      }
 
-        // Gaya mouse
+      for (const p of particles) {
+        // Semua logika fisika selanjutnya (tabrakan, pantulan)
+        // secara otomatis akan menggunakan `p.r` yang sudah di-update,
+        // sehingga perilakunya tetap konsisten.
+        
+        // ... (sisa logika draw loop sama seperti sebelumnya) ...
+        p.vy += GRAVITY * (p.mass * 0.15);
         if (mouse.active) {
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
           const distSq = dx * dx + dy * dy;
-          const dist = Math.sqrt(distSq) || 1;
-          if (dist < REPEL_RADIUS) {
+          if (distSq < REPEL_RADIUS_SQ) {
+            const dist = Math.sqrt(distSq) || 1;
             const force = (MOUSE_REPEL / Math.max(distSq, 20)) / p.mass;
             p.vx += (dx / dist) * force;
             p.vy += (dy / dist) * force;
           }
         }
-
-        // Interaksi antar partikel
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p2.x - p.x;
-          const dy = p2.y - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const minDist = p.r + p2.r;
-
-          if (dist < minDist && dist > 0) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-
-            // Pisahkan posisi agar tidak tumpuk
-            const overlap = (minDist - dist) * 0.5;
-            p.x -= nx * overlap;
-            p.y -= ny * overlap;
-            p2.x += nx * overlap;
-            p2.y += ny * overlap;
-
-            // Tambah gaya tolak lembut
-            p.vx -= nx * SEPARATION_FORCE;
-            p.vy -= ny * SEPARATION_FORCE;
-            p2.vx += nx * SEPARATION_FORCE;
-            p2.vy += ny * SEPARATION_FORCE;
-          }
+        const cellX = Math.floor(p.x / CELL_SIZE);
+        const cellY = Math.floor(p.y / CELL_SIZE);
+        for (let nx = -1; nx <= 1; nx++) {
+            for (let ny = -1; ny <= 1; ny++) {
+                const checkX = cellX + nx;
+                const checkY = cellY + ny;
+                if (checkX >= 0 && checkX < gridCols && checkY >= 0 && checkY < gridRows) {
+                    const cellIndex = checkY * gridCols + checkX;
+                    const neighbors = grid[cellIndex];
+                    for (const p2 of neighbors) {
+                        if (p === p2) continue;
+                        const dx = p2.x - p.x;
+                        const dy = p2.y - p.y;
+                        const distSq = dx * dx + dy * dy;
+                        const minDist = p.r + p2.r;
+                        if (distSq < minDist * minDist && distSq > 0) {
+                            const dist = Math.sqrt(distSq);
+                            const nx_col = dx / dist;
+                            const ny_col = dy / dist;
+                            const overlap = (minDist - dist) * 0.5;
+                            p.x -= nx_col * overlap;
+                            p.y -= ny_col * overlap;
+                            p2.x += nx_col * overlap;
+                            p2.y += ny_col * overlap;
+                            p.vx -= nx_col * SEPARATION_FORCE;
+                            p.vy -= ny_col * SEPARATION_FORCE;
+                            p2.vx += nx_col * SEPARATION_FORCE;
+                            p2.vy += ny_col * SEPARATION_FORCE;
+                        }
+                    }
+                }
+            }
         }
-
-        // Gesekan & batas kecepatan
         p.vx *= FRICTION;
         p.vy *= FRICTION;
-
         const speed = Math.sqrt(p.vx ** 2 + p.vy ** 2);
         if (speed > MAX_SPEED) {
           p.vx = (p.vx / speed) * MAX_SPEED;
           p.vy = (p.vy / speed) * MAX_SPEED;
         }
-
-        // Update posisi
         p.x += p.vx;
         p.y += p.vy;
-
-        // Pantulan dinding
-        if (p.x - p.r < 0) {
-          p.x = p.r;
-          p.vx = -p.vx * BOUNCE;
-        }
-        if (p.x + p.r > width) {
-          p.x = width - p.r;
-          p.vx = -p.vx * BOUNCE;
-        }
-        if (p.y + p.r > height) {
-          p.y = height - p.r;
-          p.vy = -p.vy * BOUNCE;
-        }
-        if (p.y - p.r < 0) {
-          p.y = p.r;
-          p.vy = -p.vy * BOUNCE;
-        }
-
+        if (p.x < p.r) { p.x = p.r; p.vx *= -BOUNCE; }
+        if (p.x > width - p.r) { p.x = width - p.r; p.vx *= -BOUNCE; }
+        if (p.y < p.r) { p.y = p.r; p.vy *= -BOUNCE; }
+        if (p.y > height - p.r) { p.y = height - p.r; p.vy *= -BOUNCE; }
         ctx.beginPath();
-        ctx.fillStyle = "#ffffff";
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
         ctx.fill();
       }
 
       animationId = requestAnimationFrame(draw);
     };
 
-    if (inView) draw();
-    // else cancelAnimationFrame(animationId);
+    if (inView) {
+      draw();
+    }
 
     return () => {
       window.removeEventListener("resize", resize);
