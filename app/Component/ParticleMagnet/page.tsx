@@ -21,13 +21,13 @@ export default function ParticlesReverseMagnet() {
 
     const NUM = 500;
     const GRAVITY = 0.25;
-    const FRICTION = 0.995;
-    const BOUNCE = 0.5;
+    const FRICTION = 1;
+    // const FRICTION = 0.995;
+    const BOUNCE = 0.3;
     const MOUSE_REPEL = 5500;
     const REPEL_RADIUS = 500;
     const MAX_SPEED = 25;
-    const REPULSION_FORCE = 0.3;
-    const SEPARATION_FORCE = 0.05; // gaya lembut menjaga jarak antar partikel
+    const SEPARATION_FORCE = 0.05; 
 
     const particles: {
       x: number;
@@ -79,8 +79,8 @@ export default function ParticlesReverseMagnet() {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
+      // canvas.width = width;
+      // canvas.height = height;
     }
 
     window.addEventListener("resize", resize);
@@ -175,7 +175,6 @@ export default function ParticlesReverseMagnet() {
           p.vy = -p.vy * BOUNCE;
         }
 
-        // Gambar partikel
         ctx.beginPath();
         ctx.fillStyle = "#ffffff";
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -186,7 +185,7 @@ export default function ParticlesReverseMagnet() {
     };
 
     if (inView) draw();
-    else cancelAnimationFrame(animationId);
+    // else cancelAnimationFrame(animationId);
 
     return () => {
       window.removeEventListener("resize", resize);
@@ -195,10 +194,7 @@ export default function ParticlesReverseMagnet() {
   }, [inView]);
 
   return (
-    <motion.div
-      ref={ref}
-      className="bg-gray-800 absolute top-0 left-0 w-screen h-screen z-0"
-    >
+    <motion.div ref={ref} className="bg-gray-800 absolute top-0 left-0 w-screen h-screen z-0">
       <canvas ref={canvasRef} className="w-full h-full" />
     </motion.div>
   );
