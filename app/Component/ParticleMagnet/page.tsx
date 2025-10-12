@@ -19,7 +19,7 @@ export default function ParticlesReverseMagnet() {
     canvas.width = width;
     canvas.height = height;
 
-    const NUM = 500;
+    const NUM = 50000;
     const GRAVITY = 0.25;
     const FRICTION = 1;
     // const FRICTION = 0.995;
