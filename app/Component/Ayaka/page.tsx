@@ -19,7 +19,7 @@ export default function Ayaka() {
     >([]);
     const contRef = useRef<HTMLDivElement | null>(null);
 
-    const animationRef = useRef<number>();
+    const animationRef = useRef<number | null>(null);
 
     useEffect(() => {
         const flakeCount = 1000;

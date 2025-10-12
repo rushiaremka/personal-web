@@ -7,7 +7,7 @@ export default function Ayaka() {
     { left: number; size: number; top: number; speed: number; opacity: number }[]
   >([]);
 
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
     const flakeCount = 100;
