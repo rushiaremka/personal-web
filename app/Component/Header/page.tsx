@@ -12,7 +12,7 @@ const playfair = Playfair_Display({
 
 export default function Header() {
   const imgRef1 = useRef<HTMLImageElement | null>(null);
-  const labelRef = useRef<HTMLLinElement | null>(null);
+  const labelRef = useRef<HTMLLinkElement | null>(null);
   const lastScrollY = useRef(0);
 
   const [showHeaderImage, setShowHeaderImage] = useState(false);

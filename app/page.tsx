@@ -4,6 +4,7 @@ import Ayaka from "./Component/Ayaka/page";
 import Hero from "./Component/Hero/page";
 import HeroClose from "./Component/HeroClose/page";
 import WavyVideo from "./Component/WavyVideo/page";
+import Transition from  "./Component/Transition/page";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       {/* <Header /> */}
       <WavyVideo />
       <Hero />
+      <Transition />
       <Ayaka />
       <HeroClose />
       {/* <Footer /> */}

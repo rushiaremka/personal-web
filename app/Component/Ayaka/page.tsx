@@ -54,24 +54,24 @@ export default function Ayaka() {
 
     useEffect(() => {
         const handleScroll = () => {
-        const img = imgRef.current;
-        const text1 = textRef1.current; 
-        const text2 = textRef2.current;
-        const span1 = spanRef1.current; 
-        const span2 = spanRef2.current; 
-        const span3 = spanRef3.current;
-        const cont = contRef.current;
-        const hero = document.querySelector(".hero"); 
-        if (!hero) return;
-        const rect = hero.getBoundingClientRect(); 
-        const progress = Math.min(Math.max(-rect.top / rect.height, 0), 0.4);
-        if (img) { const scale = 6 - 5.9 * progress; const translateY = 20 * progress; img.style.transform = `translateY(${translateY}px) scale(${scale})`; }
-        if (text1) { const translateX = 1200 - 2400 * progress; const scale = 3 + 3 * progress; text1.style.transform = `translateX(-${translateX}px) scale(${scale})`; }
-        if (text2) { const translateX = 1200 - 2400 * progress; const scale = 3 + 3 * progress; text2.style.transform = `translateX(${translateX}px) scale(${scale})`; }
-        if (span1) { const translateX = 1100 - 2700 * progress; span1.style.transform = `translateX(${translateX}px)`; }
-        if (span2) { const translateX = 1100 - 2700 * progress; span2.style.transform = `translateX(${translateX}px)`; }
-        if (span3) { const translateX = 1100 - 2700 * progress; span3.style.transform = `translateX(${translateX}px)`; }
-        if (cont) { const gap = 400 * progress; const scaleX = 0.1 + 5 * progress; cont.style.gap = `${gap}px`; cont.style.transform = `scaleX(${scaleX})`;}
+            const img = imgRef.current;
+            const text1 = textRef1.current; 
+            const text2 = textRef2.current;
+            const span1 = spanRef1.current; 
+            const span2 = spanRef2.current; 
+            const span3 = spanRef3.current;
+            const cont = contRef.current;
+            const hero = document.querySelector(".hero"); 
+            if (!hero) return;
+            const rect = hero.getBoundingClientRect(); 
+            const progress = Math.min(Math.max(-rect.top / rect.height, 0), 0.4);
+            if (img) { const scale = 6 - 5.9 * progress; const translateY = 20 * progress; img.style.transform = `translateY(${translateY}px) scale(${scale})`; }
+            if (text1) { const translateX = 1200 - 2400 * progress; const scale = 3 + 3 * progress; text1.style.transform = `translateX(-${translateX}px) scale(${scale})`; }
+            if (text2) { const translateX = 1200 - 2400 * progress; const scale = 3 + 3 * progress; text2.style.transform = `translateX(${translateX}px) scale(${scale})`; }
+            if (span1) { const translateX = 1100 - 2700 * progress; span1.style.transform = `translateX(${translateX}px)`; }
+            if (span2) { const translateX = 1100 - 2700 * progress; span2.style.transform = `translateX(${translateX}px)`; }
+            if (span3) { const translateX = 1100 - 2700 * progress; span3.style.transform = `translateX(${translateX}px)`; }
+            if (cont) { const gap = 400 * progress; const scaleX = 0.1 + 5 * progress; cont.style.gap = `${gap}px`; cont.style.transform = `scaleX(${scaleX})`;}
         };
         window.addEventListener("scroll", handleScroll);
         return () => window.removeEventListener("scroll", handleScroll);

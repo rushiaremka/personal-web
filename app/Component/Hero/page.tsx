@@ -11,13 +11,13 @@ const bebas = Bebas_Neue({
 });
 
 const shards = [
-  "polygon(0% 0%, 28% 4%, 22% 28%, 0% 35%)",  // kiri atas kecil
-  "polygon(28% 4%, 58% 0%, 52% 26%, 22% 28%)", // tengah atas
-  "polygon(58% 0%, 100% 6%, 100% 32%, 52% 26%)", // kanan atas
-  "polygon(0% 35%, 22% 28%, 36% 68%, 8% 100%)", // kiri bawah
-  "polygon(22% 28%, 52% 26%, 48% 68%, 36% 68%)", // tengah pecahan
-  "polygon(52% 26%, 100% 32%, 100% 100%, 48% 68%)", // kanan besar
-  "polygon(8% 100%, 36% 68%, 48% 68%, 100% 100%)", // bawah lembut
+  "polygon(0% 0%, 28% 4%, 22% 28%, 0% 35%)",
+  "polygon(28% 4%, 58% 0%, 52% 26%, 22% 28%)",
+  "polygon(58% 0%, 100% 6%, 100% 32%, 52% 26%)",
+  "polygon(0% 35%, 22% 28%, 36% 68%, 8% 100%)",
+  "polygon(22% 28%, 52% 26%, 48% 68%, 36% 68%)",
+  "polygon(52% 26%, 100% 32%, 100% 100%, 48% 68%)",
+  "polygon(8% 100%, 36% 68%, 48% 68%, 100% 100%)",
 ];
 
 export default function Hero() {
@@ -35,16 +35,16 @@ export default function Hero() {
   const rotateY = useTransform(mouseX, [0, 1200], [-8, 8]);
 
   return (
-    <div className="h-screen w-screen bg-gradient-to-br from-gray-200 via-gray-300 to-gray-100 flex flex-row items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen w-full bg-gradient-to-br from-gray-200 via-gray-300 to-gray-100 flex flex-col md:flex-row items-center justify-center relative overflow-hidden ">
       {/* Left text block */}
-      <div className="w-3xl pl-20">
+      <div className="md:w-1/2 w-full flex flex-col items-center md:items-start text-center md:text-left p-6 md:pl-12">
         <p
-          className={`${bebas.className} text-5xl text-left text-gray-800 leading-tight`}
+          className={`${bebas.className} text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-800 leading-tight`}
         >
           Even beneath the snow, elegance never fades.
         </p>
         <p
-          className={`${bebas.className} text-lg text-gray-600 mt-4`}
+          className={`${bebas.className} text-base sm:text-lg md:text-xl text-gray-600 mt-4 max-w-lg`}
         >
           Crafting refined interfaces — where every pixel flows like falling
           petals in the frost.
@@ -53,7 +53,7 @@ export default function Hero() {
 
       {/* Shards visual */}
       <div
-        className="w-6xl h-screen relative perspective-[1000px]"
+        className="relative w-full md:w-full h-[50vh] md:h-screen mt-10 md:mt-0 perspective-[1000px]"
         onMouseMove={handleMouseMove}
       >
         {shards.map((path, i) => (
@@ -72,21 +72,21 @@ export default function Hero() {
               style={{
                 rotateX: hovered === i ? rotateX : 0,
                 rotateY: hovered === i ? rotateY : 0,
-                scale: hovered === i ? 1.08 : 1,
+                scale: hovered === i ? 1.06 : 1,
                 transition: "all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1)",
                 filter:
                   hovered === i
-                    ? "brightness(1.2) contrast(1.1) saturate(1.1)"
-                    : "brightness(1) contrast(1) saturate(1)",
+                    ? "brightness(1.15) contrast(1.05)"
+                    : "brightness(1) contrast(1)",
               }}
               className="w-full h-full"
             >
               <Image
                 src="/images/ayaka-sex3.gif"
                 alt={`Ayaka Shard ${i}`}
-                width={260}
-                height={260}
-                className="absolute top-0 left-0 w-full h-full object-cover"
+                width={400}
+                height={400}
+                className="absolute top-0 left-0 w-full h-full object-cover rounded-lg"
                 style={{
                   clipPath: path,
                 }}
