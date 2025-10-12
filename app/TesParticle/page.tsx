@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import ayaka from "@/assets/images/ayaka.webp";
 
 export default function Ayaka() {
   const [flakes, setFlakes] = useState<
@@ -65,7 +64,7 @@ export default function Ayaka() {
       <section className="hero relative w-screen h-[200vh] flex flex-col items-center justify-center">
         <div className="sticky top-0 h-screen flex items-center justify-center z-10">
           <Image
-            src={ayaka}
+            src="/images/ayaka.webp"
             alt="Ayaka Hero"
             priority
             className="w-[200px] rounded-lg pointer-events-none"
