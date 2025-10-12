@@ -1,20 +1,20 @@
 // import Header from "./Component/Header/page";
 // import Footer from "./Component/Footer/page";
-import Ayaka from "./Component/Ayaka/page";
+// import Ayaka from "./Component/Ayaka/page";
 import Hero from "./Component/Hero/page";
-import HeroClose from "./Component/HeroClose/page";
+// import HeroClose from "./Component/HeroClose/page";
 import WavyVideo from "./Component/WavyVideo/page";
-import Transition from  "./Component/Transition/page";
+import Content from  "./Component/Content/page";
 
 export default function Home() {
   return (
-    <div className="min-h-screen w-screen bg-white overflow-x-clip ">
+    <div className="min-h-screen w-screen bg-gray-800 overflow-x-clip ">
       {/* <Header /> */}
       <WavyVideo />
       <Hero />
-      <Transition />
-      <Ayaka />
-      <HeroClose />
+      <Content />
+      {/* <Ayaka /> */}
+      {/* <HeroClose /> */}
       {/* <Footer /> */}
     </div>
     

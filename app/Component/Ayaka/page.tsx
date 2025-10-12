@@ -80,7 +80,7 @@ export default function Ayaka() {
 
     return (
         <>
-        <section id="target-section" className="hero w-screen relative h-[200vh] bg-gray-200">
+        <section id="target-section" className="hero w-screen relative h-[200vh] bg-gray-200 transform translate-y-2">
             <div ref={contRef} className="h-full absolute top-0 w-screen overflow-hidden flex flex-row justify-center gap-40">
                 <div className="bg-black h-full w-[2%] relative">
                     <div className="w-full h-full row-span-full row-start-1 border-x border-x-(--pattern-fg) bg-[image:repeating-linear-gradient(315deg,_var(--pattern-fg)_0,_var(--pattern-fg)_1px,_transparent_0,_transparent_50%)] bg-[size:10px_10px] bg-fixed [--pattern-fg:var(--color-white)]/20 "></div>

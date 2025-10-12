@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Bebas_Neue } from "next/font/google";
 import { motion, useAnimation } from "framer-motion";
+import Ayaka from "../Ayaka/page";
+import HeroClose from "../HeroClose/page";
 
 const bebas = Bebas_Neue({
   subsets: ["latin"],
@@ -92,6 +94,8 @@ export default function Transition() {
             </span>
           ))}
         </motion.div>
+        <Ayaka/>
+        <HeroClose/>
       </div>
     </div>
   );
