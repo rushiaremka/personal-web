@@ -1,19 +1,30 @@
 "use client";
 import { Bebas_Neue } from "next/font/google";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { useEffect } from "react";
 
-const bebas = Bebas_Neue({ subsets: ["latin"], weight: ["400"], variable: "--font-bebas-neue" });
+const bebas = Bebas_Neue({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-bebas-neue",
+});
 
 export default function HeroClose() {
-    return (
-        <div className=" w-screen bg-gradient-to-b from-gray-300 from-60% to-gray-500  flex items-center justify-center flex-col py-10 h-screen">
-            <div className="flex flex-col items-center container-xs">
-                <p className={`${bebas.className} py-20 text-5xl md:text-8xl text-gray-800 text-right w-full`}>雪の下にも、情熱がある。</p>
-                <div className="relative flex flex-col items-center w-full">
-                    <p className={`${bebas.className} py-20 text-2xl md:text-4xl text-gray-800 text-right w-full`}>Even beneath the snow, passion burns.</p>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <section className="w-full min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-gray-300 from-60% to-gray-500 px-6 py-16">
+      <div className="w-full max-w-6xl text-gray-800">
+        {/* Japanese Text */}
+        <h1
+          className={`${bebas.className} text-center md:text-right text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight`}
+        >
+          雪の下にも、情熱がある。
+        </h1>
+
+        {/* English Text */}
+        <p
+          className={`${bebas.className} mt-10 text-center md:text-right text-lg sm:text-2xl md:text-3xl lg:text-4xl tracking-wide`}
+        >
+          Even beneath the snow, passion burns.
+        </p>
+      </div>
+    </section>
+  );
 }

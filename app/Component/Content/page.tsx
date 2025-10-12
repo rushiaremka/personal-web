@@ -65,7 +65,7 @@ export default function Transition() {
     controls.start({
       x: direction === "left" ? ["0%", "-50%"] : ["-50%", "0%"],
       transition: {
-        duration: 10,
+        duration: 30,
         ease: "linear",
         repeat: Infinity,
       },
