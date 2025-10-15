@@ -3,9 +3,21 @@
 import { useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
+type Particle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  mass: number;
+  angle: number;
+  angularVelocity: number;
+  magnetRadius: number;
+};
+
 export default function ParticlesReverseMagnet() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const ref = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
   const inView = useInView(ref, { amount: 0.2 });
 
   useEffect(() => {
@@ -14,199 +26,205 @@ export default function ParticlesReverseMagnet() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    let width = canvas.parentElement?.clientWidth ?? 800;
+    let height = canvas.parentElement?.clientHeight ?? 600;
     canvas.width = width;
     canvas.height = height;
-    
-    // --- PERUBAHAN 1: Definisikan dimensi referensi untuk scaling ---
-    const REFERENCE_DIAGONAL = Math.sqrt(1920 * 1920 + 1080 * 1080);
-    let scaleFactor = Math.sqrt(width * width + height * height) / REFERENCE_DIAGONAL;
 
+    const NUM = 100;
+    const SIZE = 7;
+    const SAFE_DISTANCE = SIZE * 7; // jarak aman antar partikel
+    const FRICTION = 0.97;
+    const BOUNCE = 0;
+    const MAX_SPEED = 6;
+    const GRAVITY = 1;
+    const REPEL_RADIUS = 400;
+    const REPEL_FORCE = 100000;
+    const INTER_PARTICLE_RADIUS = 100;
 
-    const NUM = window.innerWidth < 768 ? 800 : 1500;
-    const GRAVITY = 0.25;
-    const FRICTION = 0.995;
-    const BOUNCE = 0.3;
-    const MOUSE_REPEL = 6000;
-    const REPEL_RADIUS = 250;
-    const REPEL_RADIUS_SQ = REPEL_RADIUS * REPEL_RADIUS;
-    const MAX_SPEED = 25;
-    const SEPARATION_FORCE = 0.05;
-
-    const CELL_SIZE = 50;
-    let gridCols = Math.ceil(width / CELL_SIZE);
-    let gridRows = Math.ceil(height / CELL_SIZE);
-    let grid: Particle[][] = [];
-
-    // --- PERUBAHAN 2: Tambahkan `baseR` (radius dasar) ke struktur partikel ---
-    interface Particle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      baseR: number; // Radius dasar yang tidak berubah
-      r: number;     // Radius yang diskalakan untuk digambar
-      mass: number;
-    }
-
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
     const particles: Particle[] = [];
 
-    function rand(a: number, b: number) {
-      return a + Math.random() * (b - a);
-    }
-
-    // Inisialisasi partikel
+    // Spawn awal tanpa overlap
     for (let i = 0; i < NUM; i++) {
-      // --- PERUBAHAN 3: Gunakan `baseR` untuk ukuran dan massa awal ---
-      const baseR = rand(3, 6); // Ukuran dasar partikel (bisa disesuaikan)
-      
+      let x = rand(SIZE, width - SIZE);
+      let y = rand(SIZE, height - SIZE);
+      let valid = false;
+
+      while (!valid) {
+        valid = true;
+        for (const p of particles) {
+          const dx = x - p.x;
+          const dy = y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < SAFE_DISTANCE) {
+            x = rand(SIZE, width - SIZE);
+            y = rand(SIZE, height - SIZE);
+            valid = false;
+            break;
+          }
+        }
+      }
+
       particles.push({
-        x: rand(0, width),
-        y: rand(0, height),
+        x,
+        y,
         vx: rand(-1, 1),
         vy: rand(-1, 1),
-        baseR: baseR,
-        r: baseR * scaleFactor, // Hitung radius gambar berdasarkan skala
-        mass: baseR * 0.8,      // Massa sebaiknya didasarkan pada ukuran dasar
+        size: SIZE,
+        mass: SIZE * 0.8,
+        angle: rand(0, Math.PI * 2),
+        angularVelocity: rand(-0.02, 0.02),
+        magnetRadius: INTER_PARTICLE_RADIUS,
       });
     }
 
     const mouse = { x: -9999, y: -9999, active: false };
-
-    function resize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      if (canvas) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      // --- PERUBAHAN 4: Update scaleFactor dan radius semua partikel saat resize ---
-      scaleFactor = Math.sqrt(width * width + height * height) / REFERENCE_DIAGONAL;
-      
-      for (const p of particles) {
-        p.r = p.baseR * scaleFactor; // Kalkulasi ulang radius gambar
-      }
-
-      // Update grid dimensions
-      gridCols = Math.ceil(width / CELL_SIZE);
-      gridRows = Math.ceil(height / CELL_SIZE);
-    }
-
-    window.addEventListener("resize", resize);
-
     const setMouse = (x: number, y: number, active = true) => {
       mouse.x = x;
       mouse.y = y;
       mouse.active = active;
     };
 
-    window.addEventListener("mousemove", (e) => setMouse(e.clientX, e.clientY));
-    window.addEventListener("mouseleave", () => setMouse(-9999, -9999, false));
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      setMouse(e.clientX - rect.left, e.clientY - rect.top, true);
+    });
+    canvas.addEventListener("mouseleave", () => setMouse(-9999, -9999, false));
 
-    let animationId: number;
+    let animationId = 0;
 
     const draw = () => {
+      animationId = requestAnimationFrame(draw);
+      if (!inView) return;
+
       ctx.clearRect(0, 0, width, height);
 
-      grid = Array.from({ length: gridCols * gridRows }, () => []);
-      for (const p of particles) {
-        // Logika `p.r` yang sudah diskalakan akan digunakan secara otomatis di sini
-        const cellX = Math.floor(p.x / CELL_SIZE);
-        const cellY = Math.floor(p.y / CELL_SIZE);
-        const cellIndex = cellY * gridCols + cellX;
-        if (cellIndex >= 0 && cellIndex < grid.length) {
-          grid[cellIndex].push(p);
-        }
-      }
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
 
-      for (const p of particles) {
-        // Semua logika fisika selanjutnya (tabrakan, pantulan)
-        // secara otomatis akan menggunakan `p.r` yang sudah di-update,
-        // sehingga perilakunya tetap konsisten.
-        
-        // ... (sisa logika draw loop sama seperti sebelumnya) ...
-        p.vy += GRAVITY * (p.mass * 0.15);
+        // Reverse Magnet antar partikel
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+
+          // Reverse magnet lembut
+          if (dist < p.magnetRadius) {
+            const strength = (p.magnetRadius - dist) / p.magnetRadius;
+            const force = strength * 0.3;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            p.vx += nx * force;
+            p.vy += ny * force;
+            p2.vx -= nx * force;
+            p2.vy -= ny * force;
+          }
+
+          // Anti-overlap kuat
+          if (dist < SAFE_DISTANCE) {
+            const overlap = (SAFE_DISTANCE - dist) / 2;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            p.x += nx * overlap;
+            p.y += ny * overlap;
+            p2.x -= nx * overlap;
+            p2.y -= ny * overlap;
+          }
+        }
+
+        // Mouse repel
         if (mouse.active) {
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
           const distSq = dx * dx + dy * dy;
-          if (distSq < REPEL_RADIUS_SQ) {
-            const dist = Math.sqrt(distSq) || 1;
-            const force = (MOUSE_REPEL / Math.max(distSq, 20)) / p.mass;
+          const dist = Math.sqrt(distSq) || 1;
+
+          if (dist < REPEL_RADIUS) {
+            const force = (REPEL_FORCE / Math.max(distSq, 40)) / p.mass;
             p.vx += (dx / dist) * force;
             p.vy += (dy / dist) * force;
+            p.angularVelocity += (Math.sign(dx) * 0.002 * (REPEL_RADIUS - dist)) / 60;
           }
         }
-        const cellX = Math.floor(p.x / CELL_SIZE);
-        const cellY = Math.floor(p.y / CELL_SIZE);
-        for (let nx = -1; nx <= 1; nx++) {
-            for (let ny = -1; ny <= 1; ny++) {
-                const checkX = cellX + nx;
-                const checkY = cellY + ny;
-                if (checkX >= 0 && checkX < gridCols && checkY >= 0 && checkY < gridRows) {
-                    const cellIndex = checkY * gridCols + checkX;
-                    const neighbors = grid[cellIndex];
-                    for (const p2 of neighbors) {
-                        if (p === p2) continue;
-                        const dx = p2.x - p.x;
-                        const dy = p2.y - p.y;
-                        const distSq = dx * dx + dy * dy;
-                        const minDist = p.r + p2.r;
-                        if (distSq < minDist * minDist && distSq > 0) {
-                            const dist = Math.sqrt(distSq);
-                            const nx_col = dx / dist;
-                            const ny_col = dy / dist;
-                            const overlap = (minDist - dist) * 0.5;
-                            p.x -= nx_col * overlap;
-                            p.y -= ny_col * overlap;
-                            p2.x += nx_col * overlap;
-                            p2.y += ny_col * overlap;
-                            p.vx -= nx_col * SEPARATION_FORCE;
-                            p.vy -= ny_col * SEPARATION_FORCE;
-                            p2.vx += nx_col * SEPARATION_FORCE;
-                            p2.vy += ny_col * SEPARATION_FORCE;
-                        }
-                    }
-                }
-            }
-        }
+
+        // Gravitasi
+        p.vy += GRAVITY;
+
+        // Gesekan dan kecepatan maksimal
         p.vx *= FRICTION;
         p.vy *= FRICTION;
-        const speed = Math.sqrt(p.vx ** 2 + p.vy ** 2);
+        const speed = Math.hypot(p.vx, p.vy);
         if (speed > MAX_SPEED) {
           p.vx = (p.vx / speed) * MAX_SPEED;
           p.vy = (p.vy / speed) * MAX_SPEED;
         }
+
+        // Update posisi
         p.x += p.vx;
         p.y += p.vy;
-        if (p.x < p.r) { p.x = p.r; p.vx *= -BOUNCE; }
-        if (p.x > width - p.r) { p.x = width - p.r; p.vx *= -BOUNCE; }
-        if (p.y < p.r) { p.y = p.r; p.vy *= -BOUNCE; }
-        if (p.y > height - p.r) { p.y = height - p.r; p.vy *= -BOUNCE; }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
+
+        // Rotasi
+        p.angle += p.angularVelocity;
+        p.angularVelocity *= 0.99;
+
+        // Pantulan dinding
+        if (p.x - p.size < 0) {
+          p.x = p.size;
+          p.vx *= -BOUNCE;
+        } else if (p.x + p.size > width) {
+          p.x = width - p.size;
+          p.vx *= -BOUNCE;
+        }
+
+        if (p.y - p.size < 0) {
+          p.y = p.size;
+          p.vy *= -BOUNCE;
+        } else if (p.y + p.size > height) {
+          p.y = height - p.size;
+          p.vy *= -BOUNCE;
+        }
       }
 
-      animationId = requestAnimationFrame(draw);
+      // Gambar partikel
+      for (const p of particles) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
+        ctx.restore();
+      }
     };
 
-    if (inView) {
-      draw();
-    }
+    animationId = requestAnimationFrame(draw);
 
+    const handleResize = () => {
+      width = canvas.parentElement?.clientWidth ?? 800;
+      height = canvas.parentElement?.clientHeight ?? 600;
+      canvas.width = width;
+      canvas.height = height;
+    };
+
+    window.addEventListener("resize", handleResize);
     return () => {
-      window.removeEventListener("resize", resize);
       cancelAnimationFrame(animationId);
+      window.removeEventListener("resize", handleResize);
     };
   }, [inView]);
 
   return (
-    <motion.div ref={ref} className="bg-gray-800 absolute top-0 left-0 w-screen h-screen z-0">
-      <canvas ref={canvasRef} className="w-full h-full" />
+    <motion.div
+      ref={ref}
+      className="flex items-center justify-center w-screen h-screen absolute top-0 left-0"
+    >
+      <div className="bg-gray-800 rounded-xl shadow-xl overflow-hidden w-screen h-screen">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
     </motion.div>
   );
 }

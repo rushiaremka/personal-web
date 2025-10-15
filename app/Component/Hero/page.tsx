@@ -84,6 +84,7 @@ export default function Hero() {
               <Image
                 src="/images/ayaka-sex3.gif"
                 alt={`Ayaka Shard ${i}`}
+                unoptimized
                 width={400}
                 height={400}
                 className="absolute top-0 left-0 w-full h-full object-cover rounded-lg"

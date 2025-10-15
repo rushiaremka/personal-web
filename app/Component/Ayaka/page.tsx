@@ -121,7 +121,7 @@ export default function Ayaka() {
                 </div>
             </div>
             <div className="sticky top-0 h-screen flex items-center justify-center z-10">
-                <Image ref={imgRef} src="/images/ayaka.webp" alt="Ayaka Hero" width={1} height={1} priority className="w-[200px] transition-transform ease-out will-change-transform pointer-events-none rounded-lg" />
+                <Image ref={imgRef} src="/images/ayaka.webp" unoptimized alt="Ayaka Hero" width={1} height={1} priority className="w-[200px] transition-transform ease-out will-change-transform pointer-events-none rounded-lg" />
                 </div>
                 <h1 ref={textRef1} className={`${playfair.className} text-5xl font-bold mb-4 z-80 mix-blend-difference absolute bottom-[35%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white`}>Kamisato</h1>
                 <h1 ref={textRef2} className={`${playfair.className} text-5xl font-bold mb-4 z-80 mix-blend-difference absolute bottom-[13%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white`}>Ayaka</h1>

@@ -47,9 +47,9 @@ export default function Transition() {
 
       // Efek depth horizontal
       spansRef.current.forEach((span, i) => {
-        const offset = i * 10;
+        const offset = i * 20;
         const translateX =
-          (progress * (direction === "left" ? -100 : 100)) - offset;
+          (progress * (direction === "left" ? -200 : 200)) - offset;
         span.style.transform = `translateX(${translateX}px)`;
       });
     };
