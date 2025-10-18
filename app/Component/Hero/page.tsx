@@ -81,19 +81,19 @@ export default function Hero() {
               }}
               className="w-full h-full"
             >
-              <Image
-                src="/images/ayaka-sex3.gif"
-                alt={`Ayaka Shard ${i}`}
-                unoptimized
-                width={400}
-                height={400}
-                className="absolute top-0 left-0 w-full h-full object-cover rounded-lg"
+              <video
+                src="/videos/rizal.webm"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute top-0 left-0 w-full h-full object-cover rounded-lg shadow-xl"
                 style={{
                   clipPath: path,
                 }}
               />
 
-              {/* subtle reflection overlay */}
+              {/* reflection overlay tetap */}
               <motion.div
                 className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-30 mix-blend-overlay rounded-lg"
                 animate={{

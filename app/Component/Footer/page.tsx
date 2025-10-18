@@ -21,7 +21,7 @@ export default function Footer() {
   //   footer.style.transform = `translateY(${ty}px)`;
   // },[]);
   return (
-    <div className="w-screen h-screen">
+    <div className="w-full h-screen">
       <div className="w-full h-screen bg-gray-800 text-white flex items-center justify-center relative">
         <span className="z-10">Saiful Fyna 2027</span>
         <ParticlesReverseMagnet />

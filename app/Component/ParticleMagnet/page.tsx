@@ -33,13 +33,13 @@ export default function ParticlesReverseMagnet() {
 
     const NUM = 100;
     const SIZE = 7;
-    const SAFE_DISTANCE = SIZE * 7; // jarak aman antar partikel
+    const SAFE_DISTANCE = SIZE * 7; 
     const FRICTION = 0.97;
     const BOUNCE = 0;
     const MAX_SPEED = 6;
     const GRAVITY = 1;
-    const REPEL_RADIUS = 400;
-    const REPEL_FORCE = 100000;
+    const REPEL_RADIUS = 200;
+    const REPEL_FORCE = 1000000000000;
     const INTER_PARTICLE_RADIUS = 100;
 
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -193,7 +193,7 @@ export default function ParticlesReverseMagnet() {
       for (const p of particles) {
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
+        ctx.rotate(p.angle / 7);
         ctx.globalAlpha = 0.85;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
@@ -220,7 +220,7 @@ export default function ParticlesReverseMagnet() {
   return (
     <motion.div
       ref={ref}
-      className="flex items-center justify-center w-screen h-screen absolute top-0 left-0"
+      className="flex items-center justify-center w-full h-screen absolute top-0 left-0"
     >
       <div className="bg-gray-800 rounded-xl shadow-xl overflow-hidden w-screen h-screen">
         <canvas ref={canvasRef} className="w-full h-full block" />
